@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Сообщения{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="page-title mb-0">Сообщения</h1>
+    <a class="btn btn-primary" href="{% url 'mailings:message_create' %}">
+        Добавить сообщение
+    </a>
+</div>
+
+{% if email_messages %}
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Тема</th>
+                <th>Текст</th>
+                <th>Создано</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for message in email_messages %}
+                <tr>
+                    <td>{{ message.subject }}</td>
+                    <td>{{ message.body|truncatechars:80 }}</td>
+                    <td>{{ message.created_at|date:"d.m.Y H:i" }}</td>
+                    <td>
+                        <a href="{% url 'mailings:message_detail' message.pk %}">Открыть</a>
+                        <a href="{% url 'mailings:message_update' message.pk %}">Изменить</a>
+                        <a href="{% url 'mailings:message_delete' message.pk %}">Удалить</a>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>Сообщений пока нет.</p>
+{% endif %}
+{% endblock %}

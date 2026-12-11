@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ email_message.subject }}{% endblock %}
+
+{% block content %}
+<h1 class="page-title">{{ email_message.subject }}</h1>
+
+<div class="card mb-3">
+    <div class="card-body">
+        {{ email_message.body|linebreaks }}
+    </div>
+</div>
+
+<p class="text-muted">
+    Создано: {{ email_message.created_at|date:"d.m.Y H:i" }}
+</p>
+
+<a class="btn btn-primary" href="{% url 'mailings:message_update' email_message.pk %}">
+    Изменить
+</a>
+<a class="btn btn-danger" href="{% url 'mailings:message_delete' email_message.pk %}">
+    Удалить
+</a>
+<a class="btn btn-secondary" href="{% url 'mailings:message_list' %}">
+    Назад к списку
+</a>
+{% endblock %}
