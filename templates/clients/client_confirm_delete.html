@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}Удаление клиента{% endblock %}
+
+{% block content %}
+<h1>Удалить клиента?</h1>
+
+<p>{{ client.full_name }} ({{ client.email }})</p>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Удалить</button>
+    <a href="{% url 'clients:list' %}">Отмена</a>
+</form>
+{% endblock %}
