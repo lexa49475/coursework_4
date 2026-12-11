@@ -7,8 +7,29 @@
 </head>
 <body>
     <header>
-        <strong>Сервис рассылок</strong>
+        <a href="{% url 'home' %}"><strong>Сервис рассылок</strong></a>
+
+        <nav>
+            {% if user.is_authenticated %}
+                <span>{{ user.email }}</span>
+                <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit">Выйти</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}">Войти</a>
+                <a href="{% url 'register' %}">Регистрация</a>
+            {% endif %}
+        </nav>
     </header>
+
+    {% if messages %}
+        <div>
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
 
     <main>
         {% block content %}
