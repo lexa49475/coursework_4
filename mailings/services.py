@@ -9,20 +9,20 @@ def send_mailing(mailing):
     """Отправляет созданную рассылку и записывает попытки."""
     # Повторно не отправляем завершённые и отключённые рассылки.
     if mailing.status != Mailing.STATUS_CREATED:
-        return {'sent': 0, 'failed': 0}
+        return {"sent": 0, "failed": 0}
 
     now = timezone.now()
 
     if now < mailing.start_time:
-        return {'sent': 0, 'failed': 0}
+        return {"sent": 0, "failed": 0}
 
     if now > mailing.end_time:
         mailing.status = Mailing.STATUS_COMPLETED
-        mailing.save(update_fields=['status', 'updated_at'])
-        return {'sent': 0, 'failed': 0}
+        mailing.save(update_fields=["status", "updated_at"])
+        return {"sent": 0, "failed": 0}
 
     mailing.status = Mailing.STATUS_STARTED
-    mailing.save(update_fields=['status', 'updated_at'])
+    mailing.save(update_fields=["status", "updated_at"])
 
     sent = 0
     failed = 0
@@ -49,11 +49,11 @@ def send_mailing(mailing):
                 mailing=mailing,
                 client=client,
                 status=MailingAttempt.STATUS_SUCCESS,
-                server_response='OK',
+                server_response="OK",
             )
             sent += 1
 
     mailing.status = Mailing.STATUS_COMPLETED
-    mailing.save(update_fields=['status', 'updated_at'])
+    mailing.save(update_fields=["status", "updated_at"])
 
-    return {'sent': sent, 'failed': failed}
+    return {"sent": sent, "failed": failed}
