@@ -3,7 +3,7 @@ from django.views.decorators.cache import cache_control
 from django.views.decorators.vary import vary_on_cookie
 from django.views.generic import TemplateView
 
-from mailings.services import get_home_stats
+from mailings.services import complete_expired_mailings, get_home_stats
 
 
 @method_decorator(vary_on_cookie, name="dispatch")
@@ -17,6 +17,8 @@ class HomeView(TemplateView):
         context = super().get_context_data(**kwargs)
 
         if self.request.user.is_authenticated:
+            # Перед выводом статистики завершаем просроченные рассылки.
+            complete_expired_mailings(self.request.user)
             context.update(get_home_stats(self.request.user))
         else:
             context.update(

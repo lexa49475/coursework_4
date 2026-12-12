@@ -77,6 +77,9 @@ class MailingListView(LoginRequiredMixin, ListView):
     context_object_name = "mailings"
 
     def get_queryset(self):
+        # Обновляем статусы перед фильтрацией, чтобы список был актуальным.
+        complete_expired_mailings(self.request.user)
+
         if self.request.user.has_perm("mailings.view_mailing"):
             queryset = Mailing.objects.all()
         else:
@@ -93,6 +96,9 @@ class MailingDetailView(LoginRequiredMixin, DetailView):
     context_object_name = "mailing"
 
     def get_queryset(self):
+        # Карточка тоже не должна показывать устаревший статус.
+        complete_expired_mailings(self.request.user)
+
         if self.request.user.has_perm("mailings.view_mailing"):
             queryset = Mailing.objects.all()
         else:

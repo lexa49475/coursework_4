@@ -327,3 +327,52 @@ class CompleteExpiredMailingsTests(TestCase):
             self.owner_mailing.status,
             Mailing.STATUS_COMPLETED,
         )
+
+    def test_home_auto_completes_expired_mailing(self):
+        self.client.force_login(self.owner)
+
+        response = self.client.get(reverse("home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["active_mailings"], 0)
+        self.owner_mailing.refresh_from_db()
+        self.other_mailing.refresh_from_db()
+        self.assertEqual(
+            self.owner_mailing.status,
+            Mailing.STATUS_COMPLETED,
+        )
+        self.assertEqual(
+            self.other_mailing.status,
+            Mailing.STATUS_STARTED,
+        )
+
+    def test_list_auto_completes_expired_mailing(self):
+        self.client.force_login(self.owner)
+
+        response = self.client.get(reverse("mailings:mailing_list"))
+
+        self.assertEqual(response.status_code, 200)
+        self.owner_mailing.refresh_from_db()
+        self.other_mailing.refresh_from_db()
+        self.assertEqual(
+            self.owner_mailing.status,
+            Mailing.STATUS_COMPLETED,
+        )
+        self.assertEqual(
+            self.other_mailing.status,
+            Mailing.STATUS_STARTED,
+        )
+
+    def test_detail_auto_completes_expired_mailing(self):
+        self.client.force_login(self.owner)
+
+        response = self.client.get(
+            reverse("mailings:mailing_detail", args=[self.owner_mailing.pk]),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.owner_mailing.refresh_from_db()
+        self.assertEqual(
+            self.owner_mailing.status,
+            Mailing.STATUS_COMPLETED,
+        )
