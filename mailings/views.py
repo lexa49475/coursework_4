@@ -16,7 +16,7 @@ from django.views.generic import (
 
 from .forms import EmailMessageForm, MailingForm
 from .models import EmailMessage, Mailing
-from .services import send_mailing
+from .services import clear_home_stats, send_mailing
 
 
 class MessageListView(LoginRequiredMixin, ListView):
@@ -112,7 +112,9 @@ class MailingCreateView(LoginRequiredMixin, CreateView):
 
     def form_valid(self, form):
         form.instance.owner = self.request.user
-        return super().form_valid(form)
+        response = super().form_valid(form)
+        clear_home_stats(self.request.user.pk)
+        return response
 
 
 class MailingUpdateView(LoginRequiredMixin, UpdateView):
@@ -129,6 +131,11 @@ class MailingUpdateView(LoginRequiredMixin, UpdateView):
         kwargs["user"] = self.request.user
         return kwargs
 
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        clear_home_stats(self.request.user.pk)
+        return response
+
 
 class MailingDeleteView(LoginRequiredMixin, DeleteView):
     model = Mailing
@@ -137,6 +144,11 @@ class MailingDeleteView(LoginRequiredMixin, DeleteView):
 
     def get_queryset(self):
         return Mailing.objects.filter(owner=self.request.user)
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        clear_home_stats(self.request.user.pk)
+        return response
 
 
 class MailingSendView(LoginRequiredMixin, View):
@@ -183,6 +195,7 @@ class MailingDisableView(
         else:
             mailing.status = Mailing.STATUS_DISABLED
             mailing.save(update_fields=["status", "updated_at"])
+            clear_home_stats(mailing.owner_id)
             messages.success(request, "Рассылка отключена.")
 
         return redirect(

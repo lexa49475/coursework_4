@@ -1,8 +1,67 @@
 from django.conf import settings
+from django.core.cache import cache
 from django.core.mail import send_mail
+from django.db.models import Count, Q
 from django.utils import timezone
 
+from clients.models import Client
+
 from .models import Mailing, MailingAttempt
+
+HOME_STATS_CACHE_TTL = 60 * 5
+
+
+def home_stats_cache_key(user_id):
+    """Ключ кеша главной страницы конкретного пользователя."""
+    return f"home_stats_{user_id}"
+
+
+def clear_home_stats(user_id):
+    """Сбрасывает кеш главной страницы пользователя."""
+    cache.delete(home_stats_cache_key(user_id))
+
+
+def get_home_stats(user):
+    """Возвращает счётчики главной с кешированием на 5 минут."""
+    cache_key = home_stats_cache_key(user.pk)
+    stats = cache.get(cache_key)
+
+    if stats is not None:
+        return stats
+
+    mailings = Mailing.objects.filter(owner=user)
+    attempts = MailingAttempt.objects.filter(mailing__owner=user)
+
+    attempt_totals = attempts.aggregate(
+        successful=Count(
+            "id",
+            filter=Q(status=MailingAttempt.STATUS_SUCCESS),
+        ),
+        failed=Count(
+            "id",
+            filter=Q(status=MailingAttempt.STATUS_FAILED),
+        ),
+    )
+    successful_attempts = attempt_totals["successful"]
+    failed_attempts = attempt_totals["failed"]
+
+    stats = {
+        "total_mailings": mailings.count(),
+        "active_mailings": mailings.filter(
+            status=Mailing.STATUS_STARTED,
+        ).count(),
+        "unique_recipients": (
+            Client.objects.filter(mailings__owner=user)
+            .distinct()
+            .count()
+        ),
+        "successful_attempts": successful_attempts,
+        "failed_attempts": failed_attempts,
+        # Каждая успешная попытка — одно отправленное сообщение.
+        "sent_messages": successful_attempts,
+    }
+    cache.set(cache_key, stats, HOME_STATS_CACHE_TTL)
+    return stats
 
 
 def send_mailing(mailing):
@@ -19,6 +78,7 @@ def send_mailing(mailing):
     if now > mailing.end_time:
         mailing.status = Mailing.STATUS_COMPLETED
         mailing.save(update_fields=["status", "updated_at"])
+        clear_home_stats(mailing.owner_id)
         return {"sent": 0, "failed": 0}
 
     mailing.status = Mailing.STATUS_STARTED
@@ -55,5 +115,6 @@ def send_mailing(mailing):
 
     mailing.status = Mailing.STATUS_COMPLETED
     mailing.save(update_fields=["status", "updated_at"])
+    clear_home_stats(mailing.owner_id)
 
     return {"sent": sent, "failed": failed}

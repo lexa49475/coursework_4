@@ -8,6 +8,8 @@ from django.views.generic import (
     UpdateView,
 )
 
+from mailings.services import clear_home_stats
+
 from .forms import ClientForm
 from .models import Client
 
@@ -44,7 +46,9 @@ class ClientCreateView(LoginRequiredMixin, CreateView):
 
     def form_valid(self, form):
         form.instance.owner = self.request.user
-        return super().form_valid(form)
+        response = super().form_valid(form)
+        clear_home_stats(self.request.user.pk)
+        return response
 
 
 class ClientUpdateView(LoginRequiredMixin, UpdateView):
@@ -56,6 +60,11 @@ class ClientUpdateView(LoginRequiredMixin, UpdateView):
     def get_queryset(self):
         return Client.objects.filter(owner=self.request.user)
 
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        clear_home_stats(self.request.user.pk)
+        return response
+
 
 class ClientDeleteView(LoginRequiredMixin, DeleteView):
     model = Client
@@ -64,3 +73,8 @@ class ClientDeleteView(LoginRequiredMixin, DeleteView):
 
     def get_queryset(self):
         return Client.objects.filter(owner=self.request.user)
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        clear_home_stats(self.request.user.pk)
+        return response
