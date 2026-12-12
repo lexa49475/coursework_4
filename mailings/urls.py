@@ -37,6 +37,11 @@ urlpatterns = [
         name='mailing_create',
     ),
     path(
+        'mailings/<int:pk>/send/',
+        views.MailingSendView.as_view(),
+        name='mailing_send',
+    ),
+    path(
         'mailings/<int:pk>/',
         views.MailingDetailView.as_view(),
         name='mailing_detail',

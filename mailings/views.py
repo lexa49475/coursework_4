@@ -1,15 +1,19 @@
+from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
+from django.views import View
 from django.views.generic import (
     CreateView,
     DeleteView,
     DetailView,
     ListView,
-    UpdateView,
+    UpdateView
 )
 
 from .forms import EmailMessageForm, MailingForm
 from .models import EmailMessage, Mailing
+from .services import send_mailing
 
 
 class MessageListView(LoginRequiredMixin, ListView):
@@ -82,7 +86,7 @@ class MailingDetailView(LoginRequiredMixin, DetailView):
         return (
             Mailing.objects.filter(owner=self.request.user)
             .select_related('message')
-            .prefetch_related('clients')
+            .prefetch_related('clients', 'attempts__client')
         )
 
 
@@ -124,3 +128,29 @@ class MailingDeleteView(LoginRequiredMixin, DeleteView):
 
     def get_queryset(self):
         return Mailing.objects.filter(owner=self.request.user)
+
+
+class MailingSendView(LoginRequiredMixin, View):
+    """Запускает отправку рассылки по кнопке."""
+
+    def post(self, request, pk):
+        mailing = get_object_or_404(
+            Mailing,
+            pk=pk,
+            owner=request.user,
+        )
+        result = send_mailing(mailing)
+
+        if result['sent'] or result['failed']:
+            messages.success(
+                request,
+                f"Отправлено: {result['sent']}, "
+                f"ошибок: {result['failed']}.",
+            )
+        else:
+            messages.warning(
+                request,
+                'Рассылка не отправлена: проверьте статус и период.',
+            )
+
+        return redirect('mailings:mailing_detail', pk=mailing.pk)

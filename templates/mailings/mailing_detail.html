@@ -28,13 +28,61 @@
     {% endfor %}
 </ul>
 
-<a class="btn btn-primary" href="{% url 'mailings:mailing_update' mailing.pk %}">
-    Изменить
-</a>
-<a class="btn btn-danger" href="{% url 'mailings:mailing_delete' mailing.pk %}">
-    Удалить
-</a>
-<a class="btn btn-secondary" href="{% url 'mailings:mailing_list' %}">
-    Назад к списку
-</a>
+{% if mailing.status == 'created' %}
+    <form
+        method="post"
+        action="{% url 'mailings:mailing_send' mailing.pk %}"
+        class="mb-3"
+    >
+        {% csrf_token %}
+        <button class="btn btn-success" type="submit">
+            Отправить сейчас
+        </button>
+    </form>
+{% endif %}
+
+<h2 class="h4 mt-4">Попытки отправки</h2>
+
+{% if mailing.attempts.all %}
+    <table class="table table-sm">
+        <thead>
+            <tr>
+                <th>Клиент</th>
+                <th>Статус</th>
+                <th>Ответ сервера</th>
+                <th>Время</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for attempt in mailing.attempts.all %}
+                <tr>
+                    <td>{{ attempt.client.email }}</td>
+                    <td>{{ attempt.get_status_display }}</td>
+                    <td>{{ attempt.server_response|truncatechars:60 }}</td>
+                    <td>{{ attempt.attempted_at|date:"d.m.Y H:i" }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>Попыток пока нет.</p>
+{% endif %}
+
+<div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-primary text-nowrap"
+       style="width: 240px;"
+       href="{% url 'mailings:mailing_update' mailing.pk %}">
+        Изменить
+    </a>
+    <a class="btn btn-danger text-nowrap"
+       style="width: 240px;"
+       href="{% url 'mailings:mailing_delete' mailing.pk %}">
+        Удалить
+    </a>
+    <a class="btn btn-secondary text-nowrap"
+       style="width: 240px;"
+       href="{% url 'mailings:mailing_list' %}">
+        Назад к списку
+    </a>
+</div>
 {% endblock %}
