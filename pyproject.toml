@@ -12,6 +12,9 @@ dependencies = [
 [tool.poetry]
 package-mode = false
 
+[tool.poetry.group.dev.dependencies]
+isort = ">=9.0.2,<10.0.0"
+
 [tool.ruff]
 line-length = 79
 target-version = "py312"
