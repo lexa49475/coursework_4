@@ -32,8 +32,11 @@ class RegisterView(CreateView):
             reverse("verify_email", args=[user.email_verification_token])
         )
         send_mail(
-            subject="Подтверждение email",
-            message=f"Перейдите по ссылке: {verify_url}",
+            subject="Подтверждение email — MyMailingService",
+            message=(
+                "Вы регистрируетесь в MyMailingService.\n\n"
+                f"Перейдите по ссылке: {verify_url}"
+            ),
             from_email=settings.DEFAULT_FROM_EMAIL,
             recipient_list=[user.email],
         )
