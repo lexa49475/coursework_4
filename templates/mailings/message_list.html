@@ -28,7 +28,9 @@
                     <td>{{ message.created_at|date:"d.m.Y H:i" }}</td>
                     <td>
                         <a href="{% url 'mailings:message_detail' message.pk %}">Открыть</a>
+                        <a> | </a>
                         <a href="{% url 'mailings:message_update' message.pk %}">Изменить</a>
+                        <a> | </a>
                         <a href="{% url 'mailings:message_delete' message.pk %}">Удалить</a>
                     </td>
                 </tr>

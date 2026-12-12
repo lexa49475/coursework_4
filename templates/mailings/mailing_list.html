@@ -26,8 +26,8 @@
                 <tr>
                     <td>{{ mailing.message.subject }}</td>
                     <td>
-                        {{ mailing.start_time|date:"d.m.Y H:i" }}<br>
-                        — {{ mailing.end_time|date:"d.m.Y H:i" }}
+                        Начало: {{ mailing.start_time|date:"d.m.Y H:i" }}<br>
+                        Конец:  {{ mailing.end_time|date:"d.m.Y H:i" }}
                     </td>
                     <td>{{ mailing.get_status_display }}</td>
                     <td>{{ mailing.clients.count }}</td>
@@ -35,9 +35,11 @@
                         <a href="{% url 'mailings:mailing_detail' mailing.pk %}">
                             Открыть
                         </a>
+                        <a> | </a>
                         <a href="{% url 'mailings:mailing_update' mailing.pk %}">
                             Изменить
                         </a>
+                        <a> | </a>
                         <a href="{% url 'mailings:mailing_delete' mailing.pk %}">
                             Удалить
                         </a>
