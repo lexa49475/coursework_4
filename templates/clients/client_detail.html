@@ -8,8 +8,12 @@
 <p><strong>Email:</strong> {{ client.email }}</p>
 <p><strong>Комментарий:</strong> {{ client.comment|default:"—" }}</p>
 <p><strong>Создан:</strong> {{ client.created_at|date:"d.m.Y H:i" }}</p>
+<p><strong>Владелец:</strong> {{ client.owner.email }}</p>
 
-<a href="{% url 'clients:update' client.pk %}">Изменить</a>
-<a href="{% url 'clients:delete' client.pk %}">Удалить</a>
+{% if client.owner == user %}
+    <a href="{% url 'clients:update' client.pk %}">Изменить</a>
+    <a href="{% url 'clients:delete' client.pk %}">Удалить</a>
+{% endif %}
 <a href="{% url 'clients:list' %}">Назад к списку</a>
+
 {% endblock %}

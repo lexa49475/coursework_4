@@ -2,58 +2,59 @@ from django.urls import path
 
 from . import views
 
-app_name = 'mailings'
+app_name = "mailings"
 
 urlpatterns = [
-    path('messages/', views.MessageListView.as_view(), name='message_list'),
+    path("messages/", views.MessageListView.as_view(), name="message_list"),
     path(
-        'messages/create/',
+        "messages/create/",
         views.MessageCreateView.as_view(),
-        name='message_create',
+        name="message_create",
     ),
     path(
-        'messages/<int:pk>/',
+        "messages/<int:pk>/",
         views.MessageDetailView.as_view(),
-        name='message_detail',
+        name="message_detail",
     ),
     path(
-        'messages/<int:pk>/edit/',
+        "messages/<int:pk>/edit/",
         views.MessageUpdateView.as_view(),
-        name='message_update',
+        name="message_update",
     ),
     path(
-        'messages/<int:pk>/delete/',
+        "messages/<int:pk>/delete/",
         views.MessageDeleteView.as_view(),
-        name='message_delete',
+        name="message_delete",
     ),
+    path("mailings/", views.MailingListView.as_view(), name="mailing_list"),
     path(
-        'mailings/',
-        views.MailingListView.as_view(),
-        name='mailing_list'
-    ),
-    path(
-        'mailings/create/',
+        "mailings/create/",
         views.MailingCreateView.as_view(),
-        name='mailing_create',
+        name="mailing_create",
     ),
     path(
-        'mailings/<int:pk>/send/',
+        "mailings/<int:pk>/send/",
         views.MailingSendView.as_view(),
-        name='mailing_send',
+        name="mailing_send",
     ),
     path(
-        'mailings/<int:pk>/',
+        "mailings/<int:pk>/",
         views.MailingDetailView.as_view(),
-        name='mailing_detail',
+        name="mailing_detail",
     ),
     path(
-        'mailings/<int:pk>/edit/',
+        "mailings/<int:pk>/edit/",
         views.MailingUpdateView.as_view(),
-        name='mailing_update',
+        name="mailing_update",
     ),
     path(
-        'mailings/<int:pk>/delete/',
+        "mailings/<int:pk>/delete/",
         views.MailingDeleteView.as_view(),
-        name='mailing_delete',
+        name="mailing_delete",
+    ),
+    path(
+        "mailings/<int:pk>/disable/",
+        views.MailingDisableView.as_view(),
+        name="mailing_disable",
     ),
 ]

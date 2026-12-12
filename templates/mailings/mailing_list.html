@@ -18,6 +18,7 @@
                 <th>Период</th>
                 <th>Статус</th>
                 <th>Получатели</th>
+                <th>Владелец</th>
                 <th>Действия</th>
             </tr>
         </thead>
@@ -31,18 +32,21 @@
                     </td>
                     <td>{{ mailing.get_status_display }}</td>
                     <td>{{ mailing.clients.count }}</td>
+                    <td>{{ mailing.owner.email }}</td>
                     <td>
                         <a href="{% url 'mailings:mailing_detail' mailing.pk %}">
                             Открыть
                         </a>
-                        <a> | </a>
-                        <a href="{% url 'mailings:mailing_update' mailing.pk %}">
-                            Изменить
-                        </a>
-                        <a> | </a>
-                        <a href="{% url 'mailings:mailing_delete' mailing.pk %}">
-                            Удалить
-                        </a>
+                        {% if mailing.owner == user %}
+                            <a> | </a>
+                            <a href="{% url 'mailings:mailing_update' mailing.pk %}">
+                                Изменить
+                            </a>
+                            <a> | </a>
+                            <a href="{% url 'mailings:mailing_delete' mailing.pk %}">
+                                Удалить
+                            </a>
+                        {% endif %}
                     </td>
                 </tr>
             {% endfor %}

@@ -28,7 +28,7 @@
     {% endfor %}
 </ul>
 
-{% if mailing.status == 'created' %}
+{% if mailing.status == 'created' and mailing.owner == user %}
     <form
         method="post"
         action="{% url 'mailings:mailing_send' mailing.pk %}"
@@ -39,6 +39,21 @@
             Отправить сейчас
         </button>
     </form>
+{% endif %}
+
+{% if perms.mailings.can_disable_mailing %}
+    {% if mailing.status != 'disabled' and mailing.status != 'completed' %}
+        <form
+            method="post"
+            action="{% url 'mailings:mailing_disable' mailing.pk %}"
+            class="mb-3"
+        >
+            {% csrf_token %}
+            <button class="btn btn-warning" type="submit">
+                Отключить рассылку
+            </button>
+        </form>
+    {% endif %}
 {% endif %}
 
 <h2 class="h4 mt-4">Попытки отправки</h2>
@@ -69,16 +84,18 @@
 {% endif %}
 
 <div class="d-flex flex-wrap gap-2">
-    <a class="btn btn-primary text-nowrap"
-       style="width: 240px;"
-       href="{% url 'mailings:mailing_update' mailing.pk %}">
-        Изменить
-    </a>
-    <a class="btn btn-danger text-nowrap"
-       style="width: 240px;"
-       href="{% url 'mailings:mailing_delete' mailing.pk %}">
-        Удалить
-    </a>
+    {% if mailing.owner == user %}
+        <a class="btn btn-primary text-nowrap"
+           style="width: 240px;"
+           href="{% url 'mailings:mailing_update' mailing.pk %}">
+            Изменить
+        </a>
+        <a class="btn btn-danger text-nowrap"
+           style="width: 240px;"
+           href="{% url 'mailings:mailing_delete' mailing.pk %}">
+            Удалить
+        </a>
+    {% endif %}
     <a class="btn btn-secondary text-nowrap"
        style="width: 240px;"
        href="{% url 'mailings:mailing_list' %}">

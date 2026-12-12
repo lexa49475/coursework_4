@@ -1,5 +1,8 @@
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import (
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+)
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views import View
@@ -8,7 +11,7 @@ from django.views.generic import (
     DeleteView,
     DetailView,
     ListView,
-    UpdateView
+    UpdateView,
 )
 
 from .forms import EmailMessageForm, MailingForm
@@ -18,8 +21,8 @@ from .services import send_mailing
 
 class MessageListView(LoginRequiredMixin, ListView):
     model = EmailMessage
-    template_name = 'mailings/message_list.html'
-    context_object_name = 'email_messages'
+    template_name = "mailings/message_list.html"
+    context_object_name = "email_messages"
 
     def get_queryset(self):
         return EmailMessage.objects.filter(owner=self.request.user)
@@ -27,8 +30,8 @@ class MessageListView(LoginRequiredMixin, ListView):
 
 class MessageDetailView(LoginRequiredMixin, DetailView):
     model = EmailMessage
-    template_name = 'mailings/message_detail.html'
-    context_object_name = 'email_message'
+    template_name = "mailings/message_detail.html"
+    context_object_name = "email_message"
 
     def get_queryset(self):
         return EmailMessage.objects.filter(owner=self.request.user)
@@ -37,8 +40,8 @@ class MessageDetailView(LoginRequiredMixin, DetailView):
 class MessageCreateView(LoginRequiredMixin, CreateView):
     model = EmailMessage
     form_class = EmailMessageForm
-    template_name = 'mailings/message_form.html'
-    success_url = reverse_lazy('mailings:message_list')
+    template_name = "mailings/message_form.html"
+    success_url = reverse_lazy("mailings:message_list")
 
     def form_valid(self, form):
         form.instance.owner = self.request.user
@@ -48,8 +51,8 @@ class MessageCreateView(LoginRequiredMixin, CreateView):
 class MessageUpdateView(LoginRequiredMixin, UpdateView):
     model = EmailMessage
     form_class = EmailMessageForm
-    template_name = 'mailings/message_form.html'
-    success_url = reverse_lazy('mailings:message_list')
+    template_name = "mailings/message_form.html"
+    success_url = reverse_lazy("mailings:message_list")
 
     def get_queryset(self):
         return EmailMessage.objects.filter(owner=self.request.user)
@@ -57,8 +60,8 @@ class MessageUpdateView(LoginRequiredMixin, UpdateView):
 
 class MessageDeleteView(LoginRequiredMixin, DeleteView):
     model = EmailMessage
-    template_name = 'mailings/message_confirm_delete.html'
-    success_url = reverse_lazy('mailings:message_list')
+    template_name = "mailings/message_confirm_delete.html"
+    success_url = reverse_lazy("mailings:message_list")
 
     def get_queryset(self):
         return EmailMessage.objects.filter(owner=self.request.user)
@@ -66,39 +69,45 @@ class MessageDeleteView(LoginRequiredMixin, DeleteView):
 
 class MailingListView(LoginRequiredMixin, ListView):
     model = Mailing
-    template_name = 'mailings/mailing_list.html'
-    context_object_name = 'mailings'
+    template_name = "mailings/mailing_list.html"
+    context_object_name = "mailings"
 
     def get_queryset(self):
-        return (
-            Mailing.objects.filter(owner=self.request.user)
-            .select_related('message')
-            .prefetch_related('clients')
+        if self.request.user.has_perm("mailings.view_mailing"):
+            queryset = Mailing.objects.all()
+        else:
+            queryset = Mailing.objects.filter(owner=self.request.user)
+
+        return queryset.select_related("message", "owner").prefetch_related(
+            "clients"
         )
 
 
 class MailingDetailView(LoginRequiredMixin, DetailView):
     model = Mailing
-    template_name = 'mailings/mailing_detail.html'
-    context_object_name = 'mailing'
+    template_name = "mailings/mailing_detail.html"
+    context_object_name = "mailing"
 
     def get_queryset(self):
-        return (
-            Mailing.objects.filter(owner=self.request.user)
-            .select_related('message')
-            .prefetch_related('clients', 'attempts__client')
+        if self.request.user.has_perm("mailings.view_mailing"):
+            queryset = Mailing.objects.all()
+        else:
+            queryset = Mailing.objects.filter(owner=self.request.user)
+
+        return queryset.select_related("message", "owner").prefetch_related(
+            "clients", "attempts__client"
         )
 
 
 class MailingCreateView(LoginRequiredMixin, CreateView):
     model = Mailing
     form_class = MailingForm
-    template_name = 'mailings/mailing_form.html'
-    success_url = reverse_lazy('mailings:mailing_list')
+    template_name = "mailings/mailing_form.html"
+    success_url = reverse_lazy("mailings:mailing_list")
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
-        kwargs['user'] = self.request.user
+        kwargs["user"] = self.request.user
         return kwargs
 
     def form_valid(self, form):
@@ -109,22 +118,22 @@ class MailingCreateView(LoginRequiredMixin, CreateView):
 class MailingUpdateView(LoginRequiredMixin, UpdateView):
     model = Mailing
     form_class = MailingForm
-    template_name = 'mailings/mailing_form.html'
-    success_url = reverse_lazy('mailings:mailing_list')
+    template_name = "mailings/mailing_form.html"
+    success_url = reverse_lazy("mailings:mailing_list")
 
     def get_queryset(self):
         return Mailing.objects.filter(owner=self.request.user)
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
-        kwargs['user'] = self.request.user
+        kwargs["user"] = self.request.user
         return kwargs
 
 
 class MailingDeleteView(LoginRequiredMixin, DeleteView):
     model = Mailing
-    template_name = 'mailings/mailing_confirm_delete.html'
-    success_url = reverse_lazy('mailings:mailing_list')
+    template_name = "mailings/mailing_confirm_delete.html"
+    success_url = reverse_lazy("mailings:mailing_list")
 
     def get_queryset(self):
         return Mailing.objects.filter(owner=self.request.user)
@@ -141,16 +150,42 @@ class MailingSendView(LoginRequiredMixin, View):
         )
         result = send_mailing(mailing)
 
-        if result['sent'] or result['failed']:
+        if result["sent"] or result["failed"]:
             messages.success(
                 request,
-                f"Отправлено: {result['sent']}, "
-                f"ошибок: {result['failed']}.",
+                f"Отправлено: {result['sent']}, ошибок: {result['failed']}.",
             )
         else:
             messages.warning(
                 request,
-                'Рассылка не отправлена: проверьте статус и период.',
+                "Рассылка не отправлена: проверьте статус и период.",
             )
 
-        return redirect('mailings:mailing_detail', pk=mailing.pk)
+        return redirect("mailings:mailing_detail", pk=mailing.pk)
+
+
+class MailingDisableView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    View,
+):
+    permission_required = "mailings.can_disable_mailing"
+    raise_exception = True
+
+    def post(self, request, pk):
+        mailing = get_object_or_404(Mailing, pk=pk)
+
+        if mailing.status == Mailing.STATUS_COMPLETED:
+            messages.warning(
+                request,
+                "Завершённую рассылку отключить нельзя.",
+            )
+        else:
+            mailing.status = Mailing.STATUS_DISABLED
+            mailing.save(update_fields=["status", "updated_at"])
+            messages.success(request, "Рассылка отключена.")
+
+        return redirect(
+            "mailings:mailing_detail",
+            pk=mailing.pk,
+        )

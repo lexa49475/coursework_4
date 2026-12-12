@@ -179,6 +179,16 @@
                 >
                     Рассылки
                 </a>
+
+            {% if perms.users.can_block_user %}
+                <a
+                    class="nav-link {% if 'manager_user' in request.resolver_match.url_name %}active{% endif %}"
+                    href="{% url 'manager_user_list' %}"
+                >
+                    Пользователи
+                </a>
+            {% endif %}
+
             {% endif %}
         </nav>
 

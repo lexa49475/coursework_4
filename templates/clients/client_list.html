@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+ {% extends 'base.html' %}
 
 {% block title %}Клиенты{% endblock %}
 
@@ -17,6 +17,7 @@
                 <th>Email</th>
                 <th>Ф.И.О.</th>
                 <th>Комментарий</th>
+                <th>Владелец</th>
                 <th>Действия</th>
             </tr>
         </thead>
@@ -26,10 +27,13 @@
                     <td>{{ client.email }}</td>
                     <td>{{ client.full_name }}</td>
                     <td>{{ client.comment|default:"—" }}</td>
+                    <td>{{ client.owner.email }}</td>
                     <td>
                         <a href="{% url 'clients:detail' client.pk %}">Открыть</a>
-                        <a href="{% url 'clients:update' client.pk %}">Изменить</a>
-                        <a href="{% url 'clients:delete' client.pk %}">Удалить</a>
+                        {% if client.owner == user %}
+                            <a href="{% url 'clients:update' client.pk %}">Изменить</a>
+                            <a href="{% url 'clients:delete' client.pk %}">Удалить</a>
+                        {% endif %}
                     </td>
                 </tr>
             {% endfor %}
