@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Рассылка #{{ mailing.pk }}{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Рассылка #{{ mailing.pk }}</h1>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <p><strong>Сообщение:</strong> {{ mailing.message.subject }}</p>
+        <p>
+            <strong>Период:</strong>
+            {{ mailing.start_time|date:"d.m.Y H:i" }}
+            — {{ mailing.end_time|date:"d.m.Y H:i" }}
+        </p>
+        <p><strong>Статус:</strong> {{ mailing.get_status_display }}</p>
+        <p class="mb-0"><strong>Текст:</strong></p>
+        <div>{{ mailing.message.body|linebreaks }}</div>
+    </div>
+</div>
+
+<h2 class="h4">Получатели</h2>
+<ul>
+    {% for client in mailing.clients.all %}
+        <li>{{ client.full_name }} — {{ client.email }}</li>
+    {% empty %}
+        <li>Получатели не выбраны.</li>
+    {% endfor %}
+</ul>
+
+<a class="btn btn-primary" href="{% url 'mailings:mailing_update' mailing.pk %}">
+    Изменить
+</a>
+<a class="btn btn-danger" href="{% url 'mailings:mailing_delete' mailing.pk %}">
+    Удалить
+</a>
+<a class="btn btn-secondary" href="{% url 'mailings:mailing_list' %}">
+    Назад к списку
+</a>
+{% endblock %}

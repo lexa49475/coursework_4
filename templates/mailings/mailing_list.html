@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Рассылки{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="page-title mb-0">Рассылки</h1>
+    <a class="btn btn-primary" href="{% url 'mailings:mailing_create' %}">
+        Добавить рассылку
+    </a>
+</div>
+
+{% if mailings %}
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Сообщение</th>
+                <th>Период</th>
+                <th>Статус</th>
+                <th>Получатели</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for mailing in mailings %}
+                <tr>
+                    <td>{{ mailing.message.subject }}</td>
+                    <td>
+                        {{ mailing.start_time|date:"d.m.Y H:i" }}<br>
+                        — {{ mailing.end_time|date:"d.m.Y H:i" }}
+                    </td>
+                    <td>{{ mailing.get_status_display }}</td>
+                    <td>{{ mailing.clients.count }}</td>
+                    <td>
+                        <a href="{% url 'mailings:mailing_detail' mailing.pk %}">
+                            Открыть
+                        </a>
+                        <a href="{% url 'mailings:mailing_update' mailing.pk %}">
+                            Изменить
+                        </a>
+                        <a href="{% url 'mailings:mailing_delete' mailing.pk %}">
+                            Удалить
+                        </a>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>Рассылок пока нет.</p>
+{% endif %}
+{% endblock %}

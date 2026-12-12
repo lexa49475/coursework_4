@@ -8,8 +8,8 @@ from django.views.generic import (
     UpdateView,
 )
 
-from .forms import EmailMessageForm
-from .models import EmailMessage
+from .forms import EmailMessageForm, MailingForm
+from .models import EmailMessage, Mailing
 
 
 class MessageListView(LoginRequiredMixin, ListView):
@@ -58,3 +58,69 @@ class MessageDeleteView(LoginRequiredMixin, DeleteView):
 
     def get_queryset(self):
         return EmailMessage.objects.filter(owner=self.request.user)
+
+
+class MailingListView(LoginRequiredMixin, ListView):
+    model = Mailing
+    template_name = 'mailings/mailing_list.html'
+    context_object_name = 'mailings'
+
+    def get_queryset(self):
+        return (
+            Mailing.objects.filter(owner=self.request.user)
+            .select_related('message')
+            .prefetch_related('clients')
+        )
+
+
+class MailingDetailView(LoginRequiredMixin, DetailView):
+    model = Mailing
+    template_name = 'mailings/mailing_detail.html'
+    context_object_name = 'mailing'
+
+    def get_queryset(self):
+        return (
+            Mailing.objects.filter(owner=self.request.user)
+            .select_related('message')
+            .prefetch_related('clients')
+        )
+
+
+class MailingCreateView(LoginRequiredMixin, CreateView):
+    model = Mailing
+    form_class = MailingForm
+    template_name = 'mailings/mailing_form.html'
+    success_url = reverse_lazy('mailings:mailing_list')
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['user'] = self.request.user
+        return kwargs
+
+    def form_valid(self, form):
+        form.instance.owner = self.request.user
+        return super().form_valid(form)
+
+
+class MailingUpdateView(LoginRequiredMixin, UpdateView):
+    model = Mailing
+    form_class = MailingForm
+    template_name = 'mailings/mailing_form.html'
+    success_url = reverse_lazy('mailings:mailing_list')
+
+    def get_queryset(self):
+        return Mailing.objects.filter(owner=self.request.user)
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['user'] = self.request.user
+        return kwargs
+
+
+class MailingDeleteView(LoginRequiredMixin, DeleteView):
+    model = Mailing
+    template_name = 'mailings/mailing_confirm_delete.html'
+    success_url = reverse_lazy('mailings:mailing_list')
+
+    def get_queryset(self):
+        return Mailing.objects.filter(owner=self.request.user)

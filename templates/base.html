@@ -155,7 +155,7 @@
                 class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
                 href="{% url 'home' %}"
             >
-                <span class="nav-icon">⌂</span>Главная
+                Главная
             </a>
 
             {% if user.is_authenticated %}
@@ -163,14 +163,21 @@
                     class="nav-link {% if request.resolver_match.namespace == 'clients' %}active{% endif %}"
                     href="{% url 'clients:list' %}"
                 >
-                    <span class="nav-icon">👥</span>Клиенты
+                    Клиенты
                 </a>
 
                 <a
-                    class="nav-link {% if request.resolver_match.namespace == 'mailings' %}active{% endif %}"
+                    class="nav-link {% if 'message' in request.resolver_match.url_name %}active{% endif %}"
                     href="{% url 'mailings:message_list' %}"
                 >
-                    <span class="nav-icon">✉</span>Сообщения
+                    Сообщения
+                </a>
+
+                <a
+                    class="nav-link {% if 'mailing' in request.resolver_match.url_name %}active{% endif %}"
+                    href="{% url 'mailings:mailing_list' %}"
+                >
+                    Рассылки
                 </a>
             {% endif %}
         </nav>
