@@ -5,6 +5,35 @@
 {% block content %}
 <h1 class="page-title">Сервис управления рассылками</h1>
 <p class="page-subtitle">
-    Здесь будут клиенты, сообщения, рассылки и статистика.
+    Клиенты, сообщения, рассылки и статистика.
 </p>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6 text-muted">Всего рассылок</h2>
+                <p class="display-6 mb-0">{{ total_mailings }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6 text-muted">Активные рассылки</h2>
+                <p class="display-6 mb-0">{{ active_mailings }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6 text-muted">Уникальные получатели</h2>
+                <p class="display-6 mb-0">{{ unique_recipients }}</p>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}
