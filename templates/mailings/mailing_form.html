@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}
+{% if object %}Редактирование рассылки{% else %}Новая рассылка{% endif %}
+{% endblock %}
+
+{% block content %}
+<h1 class="page-title">
+    {% if object %}Редактирование рассылки{% else %}Новая рассылка{% endif %}
+</h1>
+
+<form method="post">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    {% for field in form %}
+        {% if field.name == 'clients' %}
+            <div class="mb-3">
+                <label class="form-label">{{ field.label }}</label>
+
+                <div class="border rounded p-3">
+                    {% for checkbox in field %}
+                        <div class="form-check">
+                            {{ checkbox.tag }}
+                            <label
+                                class="form-check-label"
+                                for="{{ checkbox.id_for_label }}"
+                            >
+                                {{ checkbox.choice_label }}
+                            </label>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                {% if field.errors %}
+                    <div class="text-danger">{{ field.errors }}</div>
+                {% endif %}
+            </div>
+        {% else %}
+            <div class="mb-3">
+                <label class="form-label" for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+                {{ field }}
+                {% if field.errors %}
+                    <div class="text-danger">{{ field.errors }}</div>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% endfor %}
+
+    <button class="btn btn-primary" type="submit">Сохранить</button>
+    <a class="btn btn-secondary" href="{% url 'mailings:mailing_list' %}">
+        Отмена
+    </a>
+</form>
+{% endblock %}

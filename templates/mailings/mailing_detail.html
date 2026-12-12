@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}Рассылка #{{ mailing.pk }}{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Рассылка #{{ mailing.pk }}</h1>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <p><strong>Сообщение:</strong> {{ mailing.message.subject }}</p>
+        <p>
+            <strong>Период:</strong>
+            {{ mailing.start_time|date:"d.m.Y H:i" }}
+            — {{ mailing.end_time|date:"d.m.Y H:i" }}
+        </p>
+        <p><strong>Статус:</strong> {{ mailing.get_status_display }}</p>
+        <p class="mb-0"><strong>Текст:</strong></p>
+        <div>{{ mailing.message.body|linebreaks }}</div>
+    </div>
+</div>
+
+<h2 class="h4">Получатели</h2>
+<ul>
+    {% for client in mailing.clients.all %}
+        <li>{{ client.full_name }} — {{ client.email }}</li>
+    {% empty %}
+        <li>Получатели не выбраны.</li>
+    {% endfor %}
+</ul>
+
+{% if mailing.status == 'created' and mailing.owner == user %}
+    <form
+        method="post"
+        action="{% url 'mailings:mailing_send' mailing.pk %}"
+        class="mb-3"
+    >
+        {% csrf_token %}
+        <button class="btn btn-success" type="submit">
+            Отправить сейчас
+        </button>
+    </form>
+{% endif %}
+
+{% if perms.mailings.can_disable_mailing %}
+    {% if mailing.status != 'disabled' and mailing.status != 'completed' %}
+        <form
+            method="post"
+            action="{% url 'mailings:mailing_disable' mailing.pk %}"
+            class="mb-3"
+        >
+            {% csrf_token %}
+            <button class="btn btn-warning" type="submit">
+                Отключить рассылку
+            </button>
+        </form>
+    {% endif %}
+{% endif %}
+
+<h2 class="h4 mt-4">Попытки отправки</h2>
+
+{% if mailing.attempts.all %}
+    <table class="table table-sm">
+        <thead>
+            <tr>
+                <th>Клиент</th>
+                <th>Статус</th>
+                <th>Ответ сервера</th>
+                <th>Время</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for attempt in mailing.attempts.all %}
+                <tr>
+                    <td>{{ attempt.client.email }}</td>
+                    <td>{{ attempt.get_status_display }}</td>
+                    <td>{{ attempt.server_response|truncatechars:60 }}</td>
+                    <td>{{ attempt.attempted_at|date:"d.m.Y H:i" }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>Попыток пока нет.</p>
+{% endif %}
+
+<div class="d-flex flex-wrap gap-2">
+    {% if mailing.owner == user %}
+        <a class="btn btn-primary text-nowrap"
+           style="width: 240px;"
+           href="{% url 'mailings:mailing_update' mailing.pk %}">
+            Изменить
+        </a>
+        <a class="btn btn-danger text-nowrap"
+           style="width: 240px;"
+           href="{% url 'mailings:mailing_delete' mailing.pk %}">
+            Удалить
+        </a>
+    {% endif %}
+    <a class="btn btn-secondary text-nowrap"
+       style="width: 240px;"
+       href="{% url 'mailings:mailing_list' %}">
+        Назад к списку
+    </a>
+</div>
+{% endblock %}

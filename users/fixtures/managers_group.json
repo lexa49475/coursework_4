@@ -1,0 +1,14 @@
+[
+{
+    "model": "auth.group",
+    "fields": {
+        "name": "Менеджеры",
+        "permissions": [
+            ["view_client", "clients", "client"],
+            ["view_mailing", "mailings", "mailing"],
+            ["can_block_user", "users", "user"],
+            ["can_disable_mailing", "mailings", "mailing"]
+        ]
+    }
+}
+]

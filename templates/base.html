@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}Сервис рассылок{% endblock %}</title>
+    <title>{% block title %}MyMailingService{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
     <style>
         body {
@@ -145,8 +145,8 @@
     <aside class="sidebar">
         <header class="sidebar-header">
             <a class="brand" href="{% url 'home' %}">
-                <span class="brand-mark">R</span>
-                <span>Рассылки</span>
+                <span class="brand-mark">M</span>
+                <span>MyMailingService</span>
             </a>
         </header>
 
@@ -155,7 +155,7 @@
                 class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
                 href="{% url 'home' %}"
             >
-                <span class="nav-icon">⌂</span>Главная
+                Главная
             </a>
 
             {% if user.is_authenticated %}
@@ -163,15 +163,32 @@
                     class="nav-link {% if request.resolver_match.namespace == 'clients' %}active{% endif %}"
                     href="{% url 'clients:list' %}"
                 >
-                    <span class="nav-icon">👥</span>Клиенты
+                    Клиенты
                 </a>
 
                 <a
-                    class="nav-link {% if request.resolver_match.namespace == 'mailings' %}active{% endif %}"
+                    class="nav-link {% if 'message' in request.resolver_match.url_name %}active{% endif %}"
                     href="{% url 'mailings:message_list' %}"
                 >
-                    <span class="nav-icon">✉</span>Сообщения
+                    Сообщения
                 </a>
+
+                <a
+                    class="nav-link {% if 'mailing' in request.resolver_match.url_name %}active{% endif %}"
+                    href="{% url 'mailings:mailing_list' %}"
+                >
+                    Рассылки
+                </a>
+
+            {% if perms.users.can_block_user %}
+                <a
+                    class="nav-link {% if 'manager_user' in request.resolver_match.url_name %}active{% endif %}"
+                    href="{% url 'manager_user_list' %}"
+                >
+                    Пользователи
+                </a>
+            {% endif %}
+
             {% endif %}
         </nav>
 
@@ -205,7 +222,7 @@
         {% block content %}
         {% endblock %}
 
-        <footer class="page-footer">© 2026 Сервис рассылок</footer>
+        <footer class="page-footer">© 2026 MyMailingService</footer>
     </main>
 </div>
 

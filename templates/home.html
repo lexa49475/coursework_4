@@ -1,10 +1,70 @@
 {% extends 'base.html' %}
 
-{% block title %}Главная — Сервис рассылок{% endblock %}
+{% block title %}Главная — MyMailingService{% endblock %}
 
 {% block content %}
-<h1 class="page-title">Сервис управления рассылками</h1>
+<h1 class="page-title">MyMailingService</h1>
 <p class="page-subtitle">
-    Здесь будут клиенты, сообщения, рассылки и статистика.
+    Сервис управления email-рассылками: клиенты, сообщения и статистика.
 </p>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6 text-muted">Всего рассылок</h2>
+                <p class="display-6 mb-0">{{ total_mailings }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6 text-muted">Активные рассылки</h2>
+                <p class="display-6 mb-0">{{ active_mailings }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6 text-muted">Уникальные получатели</h2>
+                <p class="display-6 mb-0">{{ unique_recipients }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="h5 mt-4">Статистика отправки</h2>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6 text-muted">Успешные попытки</h2>
+                <p class="display-6 mb-0">{{ successful_attempts }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6 text-muted">Неуспешные попытки</h2>
+                <p class="display-6 mb-0">{{ failed_attempts }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6 text-muted">Отправлено сообщений</h2>
+                <p class="display-6 mb-0">{{ sent_messages }}</p>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

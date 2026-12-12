@@ -7,11 +7,11 @@ from .models import User
 class RegisterForm(UserCreationForm):
     class Meta:
         model = User
-        fields = ('email',)
+        fields = ("email",)
 
 
 class EmailLoginForm(AuthenticationForm):
     username = forms.EmailField(
-        label='Email',
-        widget=forms.EmailInput(attrs={'autofocus': True}),
+        label="Email",
+        widget=forms.EmailInput(attrs={"autofocus": True}),
     )

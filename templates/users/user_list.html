@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Пользователи{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Пользователи</h1>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Email</th>
+            <th>Статус</th>
+            <th>Действие</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in users %}
+            <tr>
+                <td>{{ item.email }}</td>
+                <td>
+                    {% if item.is_active %}
+                        Активен
+                    {% else %}
+                        Заблокирован
+                    {% endif %}
+                </td>
+                <td>
+                    {% if item == request.user or item.is_superuser %}
+                        —
+                    {% else %}
+                        <form
+                            method="post"
+                            action="{% url 'manager_user_toggle' item.pk %}"
+                        >
+                            {% csrf_token %}
+                            <button
+                                class="btn btn-sm {% if item.is_active %}btn-danger{% else %}btn-success{% endif %}"
+                                type="submit"
+                            >
+                                {% if item.is_active %}
+                                    Заблокировать
+                                {% else %}
+                                    Разблокировать
+                                {% endif %}
+                            </button>
+                        </form>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
