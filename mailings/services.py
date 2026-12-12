@@ -66,8 +66,11 @@ def get_home_stats(user):
 
 def send_mailing(mailing):
     """Отправляет созданную рассылку и записывает попытки."""
-    # Повторно не отправляем завершённые и отключённые рассылки.
-    if mailing.status != Mailing.STATUS_CREATED:
+    # Отправляем только созданные и уже запущенные рассылки.
+    if mailing.status not in (
+        Mailing.STATUS_CREATED,
+        Mailing.STATUS_STARTED,
+    ):
         return {"sent": 0, "failed": 0}
 
     now = timezone.now()
@@ -81,8 +84,9 @@ def send_mailing(mailing):
         clear_home_stats(mailing.owner_id)
         return {"sent": 0, "failed": 0}
 
-    mailing.status = Mailing.STATUS_STARTED
-    mailing.save(update_fields=["status", "updated_at"])
+    if mailing.status == Mailing.STATUS_CREATED:
+        mailing.status = Mailing.STATUS_STARTED
+        mailing.save(update_fields=["status", "updated_at"])
 
     sent = 0
     failed = 0
@@ -113,8 +117,11 @@ def send_mailing(mailing):
             )
             sent += 1
 
-    mailing.status = Mailing.STATUS_COMPLETED
-    mailing.save(update_fields=["status", "updated_at"])
+    # Если отправка закончилась после end_time, сразу завершаем рассылку.
+    if timezone.now() > mailing.end_time:
+        mailing.status = Mailing.STATUS_COMPLETED
+        mailing.save(update_fields=["status", "updated_at"])
+
     clear_home_stats(mailing.owner_id)
 
     return {"sent": sent, "failed": failed}
