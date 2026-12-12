@@ -28,6 +28,11 @@ urlpatterns = [
     ),
     path("mailings/", views.MailingListView.as_view(), name="mailing_list"),
     path(
+        "mailings/refresh-statuses/",
+        views.MailingRefreshStatusesView.as_view(),
+        name="mailing_refresh_statuses",
+    ),
+    path(
         "mailings/create/",
         views.MailingCreateView.as_view(),
         name="mailing_create",

@@ -5,9 +5,20 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="page-title mb-0">Рассылки</h1>
-    <a class="btn btn-primary" href="{% url 'mailings:mailing_create' %}">
-        Добавить рассылку
-    </a>
+    <div class="d-flex gap-2">
+        <form
+            method="post"
+            action="{% url 'mailings:mailing_refresh_statuses' %}"
+        >
+            {% csrf_token %}
+            <button class="btn btn-outline-secondary" type="submit">
+                Обновить статусы
+            </button>
+        </form>
+        <a class="btn btn-primary" href="{% url 'mailings:mailing_create' %}">
+            Добавить рассылку
+        </a>
+    </div>
 </div>
 
 {% if mailings %}

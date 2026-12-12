@@ -1,6 +1,7 @@
 from datetime import timedelta
 from unittest.mock import patch
 
+from django.contrib.auth.models import Group, Permission
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -13,6 +14,7 @@ from .forms import MailingForm
 from .models import EmailMessage, Mailing, MailingAttempt
 from .services import (
     clear_home_stats,
+    complete_expired_mailings,
     get_home_stats,
     home_stats_cache_key,
     send_mailing,
@@ -231,3 +233,97 @@ class MailingFormTests(TestCase):
 
         self.assertFalse(form.is_valid())
         self.assertIn("__all__", form.errors)
+
+
+@override_settings(CACHES=LOCMEM_CACHE)
+class CompleteExpiredMailingsTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.owner = User.objects.create_user(
+            email="refresh-owner@example.com",
+            password="password123",
+        )
+        self.other = User.objects.create_user(
+            email="refresh-other@example.com",
+            password="password123",
+        )
+        self.owner_mailing = self.create_mailing(self.owner, "Своя")
+        self.other_mailing = self.create_mailing(self.other, "Чужая")
+
+    def create_mailing(self, owner, subject):
+        message = EmailMessage.objects.create(
+            owner=owner,
+            subject=subject,
+            body="Текст",
+        )
+        now = timezone.now()
+        mailing = Mailing.objects.create(
+            owner=owner,
+            message=message,
+            start_time=now - timedelta(hours=2),
+            end_time=now - timedelta(hours=1),
+            status=Mailing.STATUS_STARTED,
+        )
+        return mailing
+
+    def test_owner_completes_only_own_expired_mailing(self):
+        updated = complete_expired_mailings(self.owner)
+
+        self.assertEqual(updated, 1)
+        self.owner_mailing.refresh_from_db()
+        self.other_mailing.refresh_from_db()
+        self.assertEqual(
+            self.owner_mailing.status,
+            Mailing.STATUS_COMPLETED,
+        )
+        self.assertEqual(
+            self.other_mailing.status,
+            Mailing.STATUS_STARTED,
+        )
+
+    def test_manager_completes_all_expired_mailings(self):
+        manager = User.objects.create_user(
+            email="refresh-manager@example.com",
+            password="password123",
+        )
+        group = Group.objects.create(name="Менеджеры")
+        group.permissions.add(
+            Permission.objects.get(codename="view_mailing"),
+        )
+        manager.groups.add(group)
+
+        updated = complete_expired_mailings(manager)
+
+        self.assertEqual(updated, 2)
+        self.owner_mailing.refresh_from_db()
+        self.other_mailing.refresh_from_db()
+        self.assertEqual(
+            self.owner_mailing.status,
+            Mailing.STATUS_COMPLETED,
+        )
+        self.assertEqual(
+            self.other_mailing.status,
+            Mailing.STATUS_COMPLETED,
+        )
+
+    def test_refresh_clears_owner_stats_cache(self):
+        cache_key = home_stats_cache_key(self.owner.pk)
+        cache.set(cache_key, {"old": True})
+
+        complete_expired_mailings(self.owner)
+
+        self.assertIsNone(cache.get(cache_key))
+
+    def test_refresh_button_completes_own_mailing(self):
+        self.client.force_login(self.owner)
+
+        response = self.client.post(
+            reverse("mailings:mailing_refresh_statuses"),
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.owner_mailing.refresh_from_db()
+        self.assertEqual(
+            self.owner_mailing.status,
+            Mailing.STATUS_COMPLETED,
+        )

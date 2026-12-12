@@ -16,7 +16,11 @@ from django.views.generic import (
 
 from .forms import EmailMessageForm, MailingForm
 from .models import EmailMessage, Mailing
-from .services import clear_home_stats, send_mailing
+from .services import (
+    clear_home_stats,
+    complete_expired_mailings,
+    send_mailing,
+)
 
 
 class MessageListView(LoginRequiredMixin, ListView):
@@ -97,6 +101,23 @@ class MailingDetailView(LoginRequiredMixin, DetailView):
         return queryset.select_related("message", "owner").prefetch_related(
             "clients", "attempts__client"
         )
+
+
+class MailingRefreshStatusesView(LoginRequiredMixin, View):
+    """Завершает просроченные рассылки по кнопке."""
+
+    def post(self, request):
+        updated = complete_expired_mailings(request.user)
+
+        if updated:
+            messages.success(
+                request,
+                f"Завершено рассылок: {updated}.",
+            )
+        else:
+            messages.info(request, "Просроченных рассылок нет.")
+
+        return redirect("mailings:mailing_list")
 
 
 class MailingCreateView(LoginRequiredMixin, CreateView):

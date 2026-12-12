@@ -64,6 +64,34 @@ def get_home_stats(user):
     return stats
 
 
+def complete_expired_mailings(user):
+    """Завершает просроченные рассылки, доступные пользователю."""
+    now = timezone.now()
+    queryset = Mailing.objects.filter(
+        status__in=(
+            Mailing.STATUS_CREATED,
+            Mailing.STATUS_STARTED,
+        ),
+        end_time__lt=now,
+    )
+
+    if not user.has_perm("mailings.view_mailing"):
+        queryset = queryset.filter(owner=user)
+
+    owner_ids = list(
+        queryset.values_list("owner_id", flat=True).distinct()
+    )
+    updated = queryset.update(
+        status=Mailing.STATUS_COMPLETED,
+        updated_at=now,
+    )
+
+    for owner_id in owner_ids:
+        clear_home_stats(owner_id)
+
+    return updated
+
+
 def send_mailing(mailing):
     """Отправляет созданную рассылку и записывает попытки."""
     # Отправляем только созданные и уже запущенные рассылки.
