@@ -158,6 +158,13 @@
                 Главная
             </a>
 
+            <a
+                class="nav-link {% if request.resolver_match.url_name == 'statistics' %}active{% endif %}"
+                href="{% url 'mailings:statistics' %}"
+            >
+                Статистика
+            </a>
+
             {% if user.is_authenticated %}
                 <a
                     class="nav-link {% if request.resolver_match.namespace == 'clients' %}active{% endif %}"

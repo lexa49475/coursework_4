@@ -11,11 +11,13 @@ from django.views.generic import (
     DeleteView,
     DetailView,
     ListView,
+    TemplateView,
     UpdateView,
 )
+from django.db.models import Count, Q
 
 from .forms import EmailMessageForm, MailingForm
-from .models import EmailMessage, Mailing
+from .models import EmailMessage, Mailing, MailingAttempt
 from .services import send_mailing
 
 
@@ -189,3 +191,58 @@ class MailingDisableView(
             "mailings:mailing_detail",
             pk=mailing.pk,
         )
+
+
+class StatisticsView(LoginRequiredMixin, TemplateView):
+    """Сводка по попыткам отправки текущего пользователя."""
+
+    template_name = "mailings/statistics.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        attempts = MailingAttempt.objects.filter(
+            mailing__owner=self.request.user
+        )
+
+        totals = attempts.aggregate(
+            total=Count("id"),
+            successful=Count(
+                "id",
+                filter=Q(status=MailingAttempt.STATUS_SUCCESS),
+            ),
+            failed=Count(
+                "id",
+                filter=Q(status=MailingAttempt.STATUS_FAILED),
+            ),
+        )
+
+        mailings = (
+            Mailing.objects
+            .filter(owner=self.request.user)
+            .select_related("message")
+            .annotate(
+                total_attempts=Count("attempts"),
+                successful_attempts=Count(
+                    "attempts",
+                    filter=Q(
+                        attempts__status=MailingAttempt.STATUS_SUCCESS
+                    ),
+                ),
+                failed_attempts=Count(
+                    "attempts",
+                    filter=Q(
+                        attempts__status=MailingAttempt.STATUS_FAILED
+                    ),
+                ),
+            )
+            .order_by("-created_at")
+        )
+
+        context.update({
+            "total_attempts": totals["total"],
+            "successful_attempts": totals["successful"],
+            "failed_attempts": totals["failed"],
+            "mailings": mailings,
+        })
+        return context
