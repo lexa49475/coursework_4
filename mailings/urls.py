@@ -57,9 +57,4 @@ urlpatterns = [
         views.MailingDisableView.as_view(),
         name="mailing_disable",
     ),
-    path(
-        "statistics/",
-        views.StatisticsView.as_view(),
-        name="statistics",
-    ),
 ]

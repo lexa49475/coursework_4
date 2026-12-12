@@ -8,5 +8,5 @@ urlpatterns = [
     path("", include("users.urls")),
     path("clients/", include("clients.urls")),
     path("", include("mailings.urls")),
-    path("", HomeView.as_view(template_name="home.html"), name="home"),
+    path("", HomeView.as_view(), name="home"),
 ]

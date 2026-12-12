@@ -36,4 +36,35 @@
         </div>
     </div>
 </div>
+
+<h2 class="h5 mt-4">Статистика отправки</h2>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6 text-muted">Успешные попытки</h2>
+                <p class="display-6 mb-0">{{ successful_attempts }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6 text-muted">Неуспешные попытки</h2>
+                <p class="display-6 mb-0">{{ failed_attempts }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6 text-muted">Отправлено сообщений</h2>
+                <p class="display-6 mb-0">{{ sent_messages }}</p>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}
